@@ -20,6 +20,20 @@ class SyncViewModel(
     private val _workStatus = MutableStateFlow("Not Started")
     val workStatus: StateFlow<String> = _workStatus.asStateFlow()
 
+    private val _periodicStatus = MutableStateFlow("Not Scheduled")
+    val periodicStatus: StateFlow<String> =
+        _periodicStatus.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            scheduler.observePeriodicSync().collectLatest { workInfos ->
+
+                _periodicStatus.value =
+                    workInfos.firstOrNull()?.state?.name ?: "Not Scheduled"
+            }
+        }
+    }
+
     fun startSync() {
 
         val workId = scheduler.scheduleStudentSync()

@@ -1,4 +1,3 @@
-//
 package com.ahona.workermanagerpro29a
 
 import android.os.Bundle
@@ -13,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ahona.workermanagerpro29a.presentation.sync.SyncViewModel
+import com.ahona.workermanagerpro29a.worker.WorkerScheduler
 
 class MainActivity : ComponentActivity() {
 
@@ -21,13 +21,21 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        val scheduler = WorkerScheduler(this)
+
         setContent {
+
             val status by viewModel.workStatus.collectAsStateWithLifecycle()
+            val periodicStatus by viewModel.periodicStatus.collectAsStateWithLifecycle()
 
             SyncScreen(
                 status = status,
+                periodicStatus = periodicStatus,
                 onSyncClick = {
                     viewModel.startSync()
+                },
+                onAutoSyncClick = {
+                    scheduler.schedulePeriodicSync()
                 }
             )
         }
@@ -37,7 +45,9 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun SyncScreen(
     status: String,
-    onSyncClick: () -> Unit
+    periodicStatus: String,
+    onSyncClick: () -> Unit,
+    onAutoSyncClick: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -52,17 +62,24 @@ fun SyncScreen(
             style = MaterialTheme.typography.headlineSmall
         )
 
-        Spacer(modifier = Modifier.height(30.dp))
+        Spacer(modifier = Modifier.height(24.dp))
 
-        Text(
-            text = "Worker Status: $status",
-            style = MaterialTheme.typography.titleMedium
-        )
+        Text("One-Time Sync: $status")
 
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Text("Periodic Sync: $periodicStatus")
+
+        Spacer(modifier = Modifier.height(24.dp))
 
         Button(onClick = onSyncClick) {
             Text("Sync Now")
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Button(onClick = onAutoSyncClick) {
+            Text("Enable Auto Sync")
         }
     }
 }
