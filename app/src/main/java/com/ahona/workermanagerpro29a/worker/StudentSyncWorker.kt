@@ -1,0 +1,23 @@
+
+
+package com.ahona.workermanagerpro29a.worker
+
+import android.content.Context
+import android.util.Log
+import androidx.work.Worker
+import androidx.work.WorkerParameters
+
+class StudentSyncWorker(
+    context: Context,
+    workerParams: WorkerParameters
+) : Worker(context, workerParams) {
+
+    override fun doWork(): Result {
+
+        Log.d("StudentSyncWorker", "Student Sync Started")
+
+        Log.d("StudentSyncWorker", "Student Sync Completed")
+
+        return Result.success()
+    }
+}
