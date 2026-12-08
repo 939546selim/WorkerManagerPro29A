@@ -36,18 +36,28 @@ class MainActivity : ComponentActivity() {
                 },
                 onAutoSyncClick = {
                     scheduler.schedulePeriodicSync()
+                },
+                onCancelClick = {
+                    viewModel.cancelSync()
+                },
+                onChainClick = {
+                    viewModel.startSyncChain()
                 }
             )
         }
     }
 }
 
+
+
 @Composable
 fun SyncScreen(
     status: String,
     periodicStatus: String,
     onSyncClick: () -> Unit,
-    onAutoSyncClick: () -> Unit
+    onAutoSyncClick: () -> Unit,
+    onCancelClick: () -> Unit,
+    onChainClick: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -78,8 +88,22 @@ fun SyncScreen(
 
         Spacer(modifier = Modifier.height(12.dp))
 
+        Button(
+            onClick = onCancelClick
+        ) {
+            Text("Cancel Sync")
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
         Button(onClick = onAutoSyncClick) {
             Text("Enable Auto Sync")
+        }
+
+        Button(
+            onClick = onChainClick
+        ) {
+            Text("Start Upload → Download")
         }
     }
 }

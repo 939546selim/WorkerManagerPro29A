@@ -1,5 +1,3 @@
-
-
 package com.ahona.workermanagerpro29a.worker
 
 import android.content.Context
@@ -14,7 +12,17 @@ class StudentSyncWorker(
 
     override fun doWork(): Result {
 
-        Log.d("StudentSyncWorker", "Student Sync Started")
+        for (i in 1..20) {
+
+            if (isStopped) {
+                Log.d("StudentSyncWorker", "Work Cancelled")
+                return Result.failure()
+            }
+
+            Log.d("StudentSyncWorker", "Sync Progress: $i")
+
+            Thread.sleep(1000)
+        }
 
         Log.d("StudentSyncWorker", "Student Sync Completed")
 

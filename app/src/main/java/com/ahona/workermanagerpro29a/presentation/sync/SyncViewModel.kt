@@ -53,4 +53,15 @@ class SyncViewModel(
             }
         }
     }
+
+    fun cancelSync (){
+
+        val workId = scheduler.scheduleStudentSync()
+
+        scheduler.cancelWork(workId)
+    }
+
+    fun startSyncChain() {
+        scheduler.scheduleStudentSyncChain()
+    }
 }
