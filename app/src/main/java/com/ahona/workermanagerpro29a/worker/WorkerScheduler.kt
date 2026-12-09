@@ -12,6 +12,7 @@ import androidx.work.WorkInfo
 import kotlinx.coroutines.flow.Flow
 import java.util.UUID
 import java.util.concurrent.TimeUnit
+import androidx.work.BackoffPolicy
 
 class WorkerScheduler(
     private val context: Context
@@ -26,6 +27,11 @@ class WorkerScheduler(
         val workRequest =
             OneTimeWorkRequestBuilder<StudentSyncWorker>()
                 .setConstraints(constraints)
+                .setBackoffCriteria(
+                    BackoffPolicy.EXPONENTIAL,
+                    10,
+                    TimeUnit.SECONDS
+                )
                 .build()
 
         WorkManager.getInstance(context)
