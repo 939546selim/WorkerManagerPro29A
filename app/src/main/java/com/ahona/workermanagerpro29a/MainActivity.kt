@@ -25,21 +25,44 @@ class MainActivity : ComponentActivity() {
 
         setContent {
 
-            val status by viewModel.workStatus.collectAsStateWithLifecycle()
-            val periodicStatus by viewModel.periodicStatus.collectAsStateWithLifecycle()
+//            val status by viewModel.uiState.collectAsStateWithLifecycle()
+//            val periodicStatus by viewModel.periodicStatus.collectAsStateWithLifecycle()
+//
+//            SyncScreen(
+//                status = status,
+//                periodicStatus = periodicStatus,
+//                onSyncClick = {
+//                    viewModel.startSync()
+//                },
+//                onAutoSyncClick = {
+//                    scheduler.schedulePeriodicSync()
+//                },
+//                onCancelClick = {
+//                    viewModel.cancelSync()
+//                },
+//                onChainClick = {
+//                    viewModel.startSyncChain()
+//                }
+//            )
+
+            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
             SyncScreen(
-                status = status,
-                periodicStatus = periodicStatus,
+                status = uiState.workStatus,
+                periodicStatus = uiState.periodicStatus,
+
                 onSyncClick = {
                     viewModel.startSync()
                 },
+
                 onAutoSyncClick = {
-                    scheduler.schedulePeriodicSync()
+                    viewModel.scheduleAutoSync()
                 },
+
                 onCancelClick = {
                     viewModel.cancelSync()
                 },
+
                 onChainClick = {
                     viewModel.startSyncChain()
                 }

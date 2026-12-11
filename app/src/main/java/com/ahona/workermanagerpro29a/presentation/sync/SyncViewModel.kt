@@ -11,57 +11,75 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
-class SyncViewModel(
+class   SyncViewModel(
     application: Application
 ) : AndroidViewModel(application) {
 
     private val scheduler = WorkerScheduler(application)
 
-    private val _workStatus = MutableStateFlow("Not Started")
-    val workStatus: StateFlow<String> = _workStatus.asStateFlow()
+    private val _uiState = MutableStateFlow(SyncUiState())
 
-    private val _periodicStatus = MutableStateFlow("Not Scheduled")
-    val periodicStatus: StateFlow<String> =
-        _periodicStatus.asStateFlow()
+    val uiState: StateFlow<SyncUiState> =
+        _uiState.asStateFlow()
+
+    private var activeWorkId: String? = null
 
     init {
-        viewModelScope.launch {
-            scheduler.observePeriodicSync().collectLatest { workInfos ->
-
-                _periodicStatus.value =
-                    workInfos.firstOrNull()?.state?.name ?: "Not Scheduled"
-            }
-        }
+        observePeriodicSync()
     }
 
     fun startSync() {
 
         val workId = scheduler.scheduleStudentSync()
+        activeWorkId = workId
 
         viewModelScope.launch {
-            scheduler.observeWorkInfo(workId).collectLatest { workInfo ->
 
-                _workStatus.value = when (workInfo?.state) {
-                    WorkInfo.State.ENQUEUED -> "Enqueued"
-                    WorkInfo.State.RUNNING -> "Running"
-                    WorkInfo.State.SUCCEEDED -> "Succeeded"
-                    WorkInfo.State.FAILED -> "Failed"
-                    WorkInfo.State.CANCELLED -> "Cancelled"
-                    WorkInfo.State.BLOCKED -> "Blocked"
-                    null -> "Unknown"
+            scheduler.observeWorkInfo(workId)
+                .collectLatest { workInfo ->
+
+                    val state = workInfo?.state
+
+                    _uiState.value = _uiState.value.copy(
+                        workStatus = state?.name ?: "Unknown",
+                        isLoading = state == WorkInfo.State.RUNNING,
+                        errorMessage = if (
+                            state == WorkInfo.State.FAILED
+                        ) "Sync Failed" else null
+                    )
                 }
-            }
         }
     }
 
-    fun cancelSync (){
+    fun cancelSync() {
 
-        val workId = scheduler.scheduleStudentSync()
-
-        scheduler.cancelWork(workId)
+        activeWorkId?.let { workId ->
+            scheduler.cancelWork(workId)
+        }
     }
 
     fun startSyncChain() {
         scheduler.scheduleStudentSyncChain()
+    }
+
+    fun scheduleAutoSync() {
+        scheduler.schedulePeriodicSync()
+    }
+
+    private fun observePeriodicSync() {
+
+        viewModelScope.launch {
+
+            scheduler.observePeriodicSync()
+                .collectLatest { workInfos ->
+
+                    val status = workInfos.firstOrNull()
+                        ?.state?.name ?: "Not Scheduled"
+
+                    _uiState.value = _uiState.value.copy(
+                        periodicStatus = status
+                    )
+                }
+        }
     }
 }
