@@ -27,11 +27,16 @@ class SyncViewModel(
         observePeriodicSync()
     }
 
-    // Start One-Time Sync
     fun startSync() {
 
         val workId = scheduler.scheduleStudentSync()
         activeWorkId = workId
+
+        _uiState.value = _uiState.value.copy(
+            progress = 0,
+            errorMessage = null,
+            successMessage = null
+        )
 
         viewModelScope.launch {
 
@@ -48,33 +53,33 @@ class SyncViewModel(
                         workStatus = state?.name ?: "Unknown",
                         isLoading = state == WorkInfo.State.RUNNING,
                         progress = progress,
+
                         errorMessage = if (
                             state == WorkInfo.State.FAILED
-                        ) "Sync Failed" else null
+                        ) "Sync Failed" else null,
+
+                        successMessage = if (
+                            state == WorkInfo.State.SUCCEEDED
+                        ) "Sync Completed Successfully!" else null
                     )
                 }
         }
     }
 
-    // Cancel Sync
     fun cancelSync() {
-
         activeWorkId?.let { workId ->
             scheduler.cancelWork(workId)
         }
     }
 
-    // Start Upload → Download Chain
     fun startSyncChain() {
         scheduler.scheduleStudentSyncChain()
     }
 
-    // Schedule Periodic Sync
     fun scheduleAutoSync() {
         scheduler.schedulePeriodicSync()
     }
 
-    // Observe Periodic Work
     private fun observePeriodicSync() {
 
         viewModelScope.launch {

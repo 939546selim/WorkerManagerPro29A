@@ -31,6 +31,7 @@ class MainActivity : ComponentActivity() {
                 progress = uiState.progress,
                 isLoading = uiState.isLoading,
                 errorMessage = uiState.errorMessage,
+                successMessage = uiState.successMessage,
 
                 onSyncClick = {
                     viewModel.startSync()
@@ -59,6 +60,7 @@ fun SyncScreen(
     progress: Int,
     isLoading: Boolean,
     errorMessage: String?,
+    successMessage: String?,
     onSyncClick: () -> Unit,
     onAutoSyncClick: () -> Unit,
     onCancelClick: () -> Unit,
@@ -89,7 +91,6 @@ fun SyncScreen(
         Spacer(modifier = Modifier.height(24.dp))
 
         if (isLoading) {
-
             CircularProgressIndicator()
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -106,10 +107,18 @@ fun SyncScreen(
 
         Text("Progress: $progress%")
 
+        Spacer(modifier = Modifier.height(12.dp))
+
+        // Success Message
+        if (successMessage != null) {
+            Text(
+                text = successMessage,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
+
+        // Error Message
         if (errorMessage != null) {
-
-            Spacer(modifier = Modifier.height(12.dp))
-
             Text(
                 text = errorMessage,
                 color = MaterialTheme.colorScheme.error
