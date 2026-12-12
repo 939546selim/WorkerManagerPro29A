@@ -1,3 +1,4 @@
+
 package com.ahona.workermanagerpro29a
 
 import android.os.Bundle
@@ -12,7 +13,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ahona.workermanagerpro29a.presentation.sync.SyncViewModel
-import com.ahona.workermanagerpro29a.worker.WorkerScheduler
 
 class MainActivity : ComponentActivity() {
 
@@ -21,35 +21,16 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val scheduler = WorkerScheduler(this)
-
         setContent {
-
-//            val status by viewModel.uiState.collectAsStateWithLifecycle()
-//            val periodicStatus by viewModel.periodicStatus.collectAsStateWithLifecycle()
-//
-//            SyncScreen(
-//                status = status,
-//                periodicStatus = periodicStatus,
-//                onSyncClick = {
-//                    viewModel.startSync()
-//                },
-//                onAutoSyncClick = {
-//                    scheduler.schedulePeriodicSync()
-//                },
-//                onCancelClick = {
-//                    viewModel.cancelSync()
-//                },
-//                onChainClick = {
-//                    viewModel.startSyncChain()
-//                }
-//            )
 
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
             SyncScreen(
                 status = uiState.workStatus,
                 periodicStatus = uiState.periodicStatus,
+                progress = uiState.progress,
+                isLoading = uiState.isLoading,
+                errorMessage = uiState.errorMessage,
 
                 onSyncClick = {
                     viewModel.startSync()
@@ -71,17 +52,19 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-
-
 @Composable
 fun SyncScreen(
     status: String,
     periodicStatus: String,
+    progress: Int,
+    isLoading: Boolean,
+    errorMessage: String?,
     onSyncClick: () -> Unit,
     onAutoSyncClick: () -> Unit,
     onCancelClick: () -> Unit,
     onChainClick: () -> Unit
 ) {
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -105,15 +88,43 @@ fun SyncScreen(
 
         Spacer(modifier = Modifier.height(24.dp))
 
+        if (isLoading) {
+
+            CircularProgressIndicator()
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Text("Syncing...")
+        }
+
+        LinearProgressIndicator(
+            progress = { progress / 100f },
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Text("Progress: $progress%")
+
+        if (errorMessage != null) {
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Text(
+                text = errorMessage,
+                color = MaterialTheme.colorScheme.error
+            )
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
+
         Button(onClick = onSyncClick) {
             Text("Sync Now")
         }
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        Button(
-            onClick = onCancelClick
-        ) {
+        Button(onClick = onCancelClick) {
             Text("Cancel Sync")
         }
 
@@ -123,9 +134,9 @@ fun SyncScreen(
             Text("Enable Auto Sync")
         }
 
-        Button(
-            onClick = onChainClick
-        ) {
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Button(onClick = onChainClick) {
             Text("Start Upload → Download")
         }
     }

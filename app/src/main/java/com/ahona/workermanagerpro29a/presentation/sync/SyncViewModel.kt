@@ -1,3 +1,4 @@
+
 package com.ahona.workermanagerpro29a.presentation.sync
 
 import android.app.Application
@@ -11,16 +12,14 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
-class   SyncViewModel(
+class SyncViewModel(
     application: Application
 ) : AndroidViewModel(application) {
 
     private val scheduler = WorkerScheduler(application)
 
     private val _uiState = MutableStateFlow(SyncUiState())
-
-    val uiState: StateFlow<SyncUiState> =
-        _uiState.asStateFlow()
+    val uiState: StateFlow<SyncUiState> = _uiState.asStateFlow()
 
     private var activeWorkId: String? = null
 
@@ -28,6 +27,7 @@ class   SyncViewModel(
         observePeriodicSync()
     }
 
+    // Start One-Time Sync
     fun startSync() {
 
         val workId = scheduler.scheduleStudentSync()
@@ -40,9 +40,14 @@ class   SyncViewModel(
 
                     val state = workInfo?.state
 
+                    val progress = workInfo
+                        ?.progress
+                        ?.getInt("PROGRESS", 0) ?: 0
+
                     _uiState.value = _uiState.value.copy(
                         workStatus = state?.name ?: "Unknown",
                         isLoading = state == WorkInfo.State.RUNNING,
+                        progress = progress,
                         errorMessage = if (
                             state == WorkInfo.State.FAILED
                         ) "Sync Failed" else null
@@ -51,6 +56,7 @@ class   SyncViewModel(
         }
     }
 
+    // Cancel Sync
     fun cancelSync() {
 
         activeWorkId?.let { workId ->
@@ -58,14 +64,17 @@ class   SyncViewModel(
         }
     }
 
+    // Start Upload → Download Chain
     fun startSyncChain() {
         scheduler.scheduleStudentSyncChain()
     }
 
+    // Schedule Periodic Sync
     fun scheduleAutoSync() {
         scheduler.schedulePeriodicSync()
     }
 
+    // Observe Periodic Work
     private fun observePeriodicSync() {
 
         viewModelScope.launch {
